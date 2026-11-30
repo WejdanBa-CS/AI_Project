@@ -1,5 +1,0 @@
-# Only needed for make_report.py - the main program uses the standard library.
-matplotlib
-pillow
-reportlab
-certifi

@@ -1,0 +1,163 @@
+$ python3 kmeans_customer_segmentation.py
+==========================================================================
+PART 1: Customer segmentation with K = 3 for 5, 10 and 20 customers
+==========================================================================
+Features: Annual Income (k$) and Spending Score (1-100), seed = 42
+
+--- 5 customers, K = 3 ---
+   ID   Income  Score  Cluster
+   C01      24     19        2
+   C02      24     85        1
+   C03      54     40        2
+   C04      87     83        3
+   C05      83     16        2
+
+   Cluster  Size  Centroid        Segment
+   1        1     (24.0, 85.0)    Low income / High spending
+   2        3     (53.7, 25.0)    Medium income / Low spending
+   3        1     (87.0, 83.0)    High income / High spending
+
+   Iterations: 2   Inertia (WCSS): 2082.67   Time: 0.0611 ms
+
+--- 10 customers, K = 3 ---
+   ID   Income  Score  Cluster
+   C01      24     19        2
+   C02      24     85        1
+   C03      54     40        2
+   C04      87     83        3
+   C05      83     16        2
+   C06      27     28        2
+   C07      30     81        1
+   C08      50     43        2
+   C09      87     94        3
+   C10      85     14        2
+
+   Cluster  Size  Centroid        Segment
+   1        2     (27.0, 83.0)    Low income / High spending
+   2        6     (53.8, 26.7)    Medium income / Low spending
+   3        2     (87.0, 88.5)    High income / High spending
+
+   Iterations: 2   Inertia (WCSS): 4312.67   Time: 0.1031 ms
+
+--- 20 customers, K = 3 ---
+   ID   Income  Score  Cluster    ID   Income  Score  Cluster
+   C01      24     19        2    C11      29     10        2
+   C02      24     85        1    C12      23     83        1
+   C03      54     40        2    C13      61     48        2
+   C04      87     83        3    C14      88     87        3
+   C05      83     16        2    C15      90      7        2
+   C06      27     28        2    C16      29      9        2
+   C07      30     81        1    C17      15     76        1
+   C08      50     43        2    C18      49     56        1
+   C09      87     94        3    C19      90     76        3
+   C10      85     14        2    C20      91      8        2
+
+   Cluster  Size  Centroid        Segment
+   1        5     (28.2, 76.2)    Low income / High spending
+   2        11    (56.6, 22.0)    Medium income / Low spending
+   3        4     (88.0, 85.0)    High income / High spending
+
+   Iterations: 3   Inertia (WCSS): 11040.15   Time: 0.2204 ms
+
+==========================================================================
+PART 2: Effect of the number of clusters K (parameter)
+==========================================================================
+Customers     K   Iterations   Inertia (WCSS)   Avg dist   Time (ms)
+--------------------------------------------------------------------------
+5             2            2          4069.17      28.53      0.0442
+5             3            2          2082.67      20.41      0.0612
+5             4            2           708.50      11.90      0.0814
+5             5            1             0.00       0.00      0.0819
+--------------------------------------------------------------------------
+10            2            2          7942.92      28.18      0.0697
+10            3            2          4312.67      20.77      0.1008
+10            4            2          1174.25      10.84      0.1366
+10            5            2           148.00       3.85      0.1795
+--------------------------------------------------------------------------
+20            2            3         19158.99      30.95      0.1526
+20            3            3         11040.15      23.49      0.2629
+20            4            2          5726.38      16.92      0.2693
+20            5            2           927.75       6.81      0.4085
+--------------------------------------------------------------------------
+==========================================================================
+PART 3: Elbow method - choosing the best K for 20 customers
+==========================================================================
+  K   Inertia (WCSS)
+  1         35891.75  #############################################
+  2         19158.99  ########################
+  3         11040.15  ##############
+  4          5726.38  #######
+  5           927.75  #
+  6           805.67  #
+  7           664.58  #
+  8           566.08  #
+
+Elbow point: K = 5 (adding another cluster removes less than 5% of the total inertia)
+
+Final segments for 20 customers with K = 5:
+   Cluster  Size  Centroid        Segment                          Strategy
+   1        4     (23.0, 81.2)    Low income / High spending       Impulsive: discounts and bundles
+   2        4     (27.2, 16.5)    Low income / Low spending        Budget: low-cost deals
+   3        4     (53.5, 46.8)    Medium income / Medium spending  Standard: regular campaigns
+   4        4     (87.2, 11.2)    High income / Low spending       Potential: personalised promotions
+   5        4     (88.0, 85.0)    High income / High spending      VIP: loyalty program, premium offers
+
+==========================================================================
+PART 4: Scalability - execution time as the data grows (K = 3)
+==========================================================================
+ Customers  Iterations   Time (ms)   Time / (n*k*i) (us)
+--------------------------------------------------------
+         5           2      0.0717                2.3885
+        10           2      0.1189                1.9819
+        20           3      0.2706                1.5035
+       100           6      1.9231                1.0684
+      1000          14     30.6623                0.7301
+
+==========================================================================
+PART 5: Analysis of the results
+==========================================================================
+- 5 customers: increasing K from 2 to 5 reduced inertia by 100.0%
+  and changed time from 0.0442 ms to 0.0819 ms.
+- 10 customers: increasing K from 2 to 5 reduced inertia by 98.1%
+  and changed time from 0.0697 ms to 0.1795 ms.
+- 20 customers: increasing K from 2 to 5 reduced inertia by 95.2%
+  and changed time from 0.1526 ms to 0.4085 ms.
+
+- The elbow method chose K = 5 for 20 customers, matching the
+  5 customer groups used to generate the data.
+
+- From 100 to 1000 customers (x10): iterations went 6 -> 14,
+  time per iteration grew x6.8 and total time grew x15.9.
+  Time per iteration grows almost linearly with n, as predicted by
+  O(n * k * d); total time also depends on the number of iterations i.
+  Small inputs look relatively slower because of fixed overhead.
+- A larger K always lowers inertia, but too many clusters are hard
+  to use in marketing; the elbow point balances accuracy and simplicity.
+==========================================================================
+PART 6: AI marketing insights for the 5 final segments (Gemini API)
+==========================================================================
+No API key found (GEMINI_API_KEY is not set).
+Using the built-in rule-based strategies instead.
+To enable: export GEMINI_API_KEY="your-key"   (free key: https://aistudio.google.com/apikey)
+
+Cluster 1: 4 customers, Low income / High spending
+   Persona : Impulsive
+   Action  : discounts and bundles
+
+Cluster 2: 4 customers, Low income / Low spending
+   Persona : Budget
+   Action  : low-cost deals
+
+Cluster 3: 4 customers, Medium income / Medium spending
+   Persona : Standard
+   Action  : regular campaigns
+
+Cluster 4: 4 customers, High income / Low spending
+   Persona : Potential
+   Action  : personalised promotions
+
+Cluster 5: 4 customers, High income / High spending
+   Persona : VIP
+   Action  : loyalty program, premium offers
+
+Source: built-in rule-based strategies

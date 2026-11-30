@@ -47,6 +47,8 @@ TOLERANCE = 1e-4
 TIMING_BATCHES = 5
 
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+GEMINI_BACKUP_MODEL = "gemini-3.5-flash-lite"
+BUSY_STATUS_CODES = {429, 500, 503}
 GEMINI_URL = ("https://generativelanguage.googleapis.com/v1beta/models/"
               "{model}:generateContent")
 GEMINI_TIMEOUT = 60
@@ -271,6 +273,23 @@ def ask_gemini(prompt, api_key, model=GEMINI_MODEL):
     return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
 
 
+def ask_gemini_with_backup(prompt, api_key):
+    """Try the main model, then the backup model if the first one is busy.
+
+    Returns (model used, generated text).
+    """
+    models = [GEMINI_MODEL]
+    if GEMINI_BACKUP_MODEL != GEMINI_MODEL:
+        models.append(GEMINI_BACKUP_MODEL)
+    for i, model in enumerate(models):
+        try:
+            return model, ask_gemini(prompt, api_key, model)
+        except urllib.error.HTTPError as e:
+            if e.code not in BUSY_STATUS_CODES or i == len(models) - 1:
+                raise
+            print(f"{model} is busy (HTTP {e.code}), trying {models[i + 1]} ...")
+
+
 def parse_insights(text, k):
     """Turn 'Cluster N | persona | action' lines into {N: (persona, action)}."""
     insights = {}
@@ -486,14 +505,15 @@ def part6_ai_insights(elbow, api_key):
     k = len(final["centroids"])
     header(f"PART 6: AI marketing insights for the {k} final segments (Gemini API)")
 
-    insights, error, seconds = {}, None, None
+    insights, error, seconds, model = {}, None, None, GEMINI_MODEL
     if api_key:
         print(f"Model: {GEMINI_MODEL}")
         print(f"Sending the {k} segment summaries (averages only, no personal "
               "data) to Gemini ...")
         t0 = time.perf_counter()
         try:
-            insights = parse_insights(ask_gemini(build_prompt(n, final), api_key), k)
+            model, text = ask_gemini_with_backup(build_prompt(n, final), api_key)
+            insights = parse_insights(text, k)
             seconds = time.perf_counter() - t0
             if len(insights) != k:
                 error = "the answer was not in the expected format"
@@ -527,9 +547,9 @@ def part6_ai_insights(elbow, api_key):
         print(textwrap.fill(action, width=72, initial_indent="   Action  : ",
                             subsequent_indent=" " * 13))
         print()
-    print("Source: " + (f"Google Gemini ({GEMINI_MODEL})" if use_ai
+    print("Source: " + (f"Google Gemini ({model})" if use_ai
                         else "built-in rule-based strategies"))
-    return {"use_ai": use_ai, "model": GEMINI_MODEL, "error": error,
+    return {"use_ai": use_ai, "model": model, "error": error,
             "seconds": seconds, "rows": rows, "has_key": bool(api_key)}
 
 

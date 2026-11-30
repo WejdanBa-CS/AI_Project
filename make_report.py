@@ -753,6 +753,9 @@ def section_api_feature():
         "in <font face='DejaVuMono'>.gitignore</font>, so the code can be "
         "submitted and shared on GitHub safely. The key is never printed.",
         "Only averages of each segment are sent - no individual customer data.",
+        f"If the main model is busy (HTTP 429, 500 or 503), the program "
+        f"automatically retries with the backup model "
+        f"<b>{km.GEMINI_BACKUP_MODEL}</b>.",
         "If there is no key, no internet connection or an invalid key, the "
         "program does not crash: it prints the reason and falls back to its "
         "built-in rule-based strategies.",

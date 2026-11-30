@@ -137,14 +137,15 @@ On Windows, use `python` instead of `python3`.
 ### Optional: AI insights with a Gemini API key
 
 1. Get a free key from [Google AI Studio](https://aistudio.google.com/apikey).
-2. Run the program with the key:
+2. Copy [`.env.example`](.env.example) to a new file named `.env` in the project folder and put your key in it:
 
 ```bash
-export GEMINI_API_KEY="your-key"          # Windows: set GEMINI_API_KEY=your-key
-python3 kmeans_customer_segmentation.py
+GEMINI_API_KEY=your-key
 ```
 
-If no key is set, the program asks for it with hidden input (press Enter to skip) and otherwise uses its built-in strategies. The key is never stored in the code or printed.
+3. Run the program as usual: `python3 kmeans_customer_segmentation.py`
+
+The `.env` file is listed in `.gitignore`, so your key is never uploaded to GitHub. You can also use the `GEMINI_API_KEY` environment variable instead; if no key is found, the program asks for it with hidden input (press Enter to skip) and otherwise uses its built-in strategies. The key is never written in the code or printed.
 
 > **macOS:** if you see an SSL certificate error, run `pip3 install certifi`.
 
@@ -164,6 +165,7 @@ This regenerates `output.txt`, the screenshots, the charts and the PDF from a si
 ├── kmeans_customer_segmentation.py                 # K-Means, experiments and Gemini API feature
 ├── make_report.py                                  # Builds the screenshots, charts and PDF report
 ├── requirements.txt                                # Libraries needed by make_report.py only
+├── .env.example                                    # Template for your Gemini API key (.env)
 ├── Group3_KMeans_Customer_Segmentation_Report.pdf  # Full project report
 ├── output.txt                                      # Console output of the program
 ├── screenshots/                                    # Output screenshots (one per part)

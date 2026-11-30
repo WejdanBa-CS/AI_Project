@@ -37,7 +37,7 @@ Features: Annual Income (k$) and Spending Score (1-100), seed = 42
    2        6     (53.8, 26.7)    Medium income / Low spending
    3        2     (87.0, 88.5)    High income / High spending
 
-   Iterations: 2   Inertia (WCSS): 4312.67   Time: 0.1031 ms
+   Iterations: 2   Inertia (WCSS): 4312.67   Time: 0.1003 ms
 
 --- 20 customers, K = 3 ---
    ID   Income  Score  Cluster    ID   Income  Score  Cluster
@@ -57,27 +57,27 @@ Features: Annual Income (k$) and Spending Score (1-100), seed = 42
    2        11    (56.6, 22.0)    Medium income / Low spending
    3        4     (88.0, 85.0)    High income / High spending
 
-   Iterations: 3   Inertia (WCSS): 11040.15   Time: 0.2204 ms
+   Iterations: 3   Inertia (WCSS): 11040.15   Time: 0.2217 ms
 
 ==========================================================================
 PART 2: Effect of the number of clusters K (parameter)
 ==========================================================================
 Customers     K   Iterations   Inertia (WCSS)   Avg dist   Time (ms)
 --------------------------------------------------------------------------
-5             2            2          4069.17      28.53      0.0442
-5             3            2          2082.67      20.41      0.0612
-5             4            2           708.50      11.90      0.0814
-5             5            1             0.00       0.00      0.0819
+5             2            2          4069.17      28.53      0.0439
+5             3            2          2082.67      20.41      0.0613
+5             4            2           708.50      11.90      0.0812
+5             5            1             0.00       0.00      0.0817
 --------------------------------------------------------------------------
 10            2            2          7942.92      28.18      0.0697
-10            3            2          4312.67      20.77      0.1008
-10            4            2          1174.25      10.84      0.1366
-10            5            2           148.00       3.85      0.1795
+10            3            2          4312.67      20.77      0.1001
+10            4            2          1174.25      10.84      0.1351
+10            5            2           148.00       3.85      0.1758
 --------------------------------------------------------------------------
-20            2            3         19158.99      30.95      0.1526
-20            3            3         11040.15      23.49      0.2629
-20            4            2          5726.38      16.92      0.2693
-20            5            2           927.75       6.81      0.4085
+20            2            3         19158.99      30.95      0.1481
+20            3            3         11040.15      23.49      0.2195
+20            4            2          5726.38      16.92      0.2458
+20            5            2           927.75       6.81      0.3238
 --------------------------------------------------------------------------
 ==========================================================================
 PART 3: Elbow method - choosing the best K for 20 customers
@@ -107,27 +107,27 @@ PART 4: Scalability - execution time as the data grows (K = 3)
 ==========================================================================
  Customers  Iterations   Time (ms)   Time / (n*k*i) (us)
 --------------------------------------------------------
-         5           2      0.0717                2.3885
-        10           2      0.1189                1.9819
-        20           3      0.2706                1.5035
-       100           6      1.9231                1.0684
-      1000          14     30.6623                0.7301
+         5           2      0.0670                2.2328
+        10           2      0.1022                1.7039
+        20           3      0.2232                1.2398
+       100           6      1.5678                0.8710
+      1000          14     29.8653                0.7111
 
 ==========================================================================
 PART 5: Analysis of the results
 ==========================================================================
 - 5 customers: increasing K from 2 to 5 reduced inertia by 100.0%
-  and changed time from 0.0442 ms to 0.0819 ms.
+  and changed time from 0.0439 ms to 0.0817 ms.
 - 10 customers: increasing K from 2 to 5 reduced inertia by 98.1%
-  and changed time from 0.0697 ms to 0.1795 ms.
+  and changed time from 0.0697 ms to 0.1758 ms.
 - 20 customers: increasing K from 2 to 5 reduced inertia by 95.2%
-  and changed time from 0.1526 ms to 0.4085 ms.
+  and changed time from 0.1481 ms to 0.3238 ms.
 
 - The elbow method chose K = 5 for 20 customers, matching the
   5 customer groups used to generate the data.
 
 - From 100 to 1000 customers (x10): iterations went 6 -> 14,
-  time per iteration grew x6.8 and total time grew x15.9.
+  time per iteration grew x8.2 and total time grew x19.0.
   Time per iteration grows almost linearly with n, as predicted by
   O(n * k * d); total time also depends on the number of iterations i.
   Small inputs look relatively slower because of fixed overhead.
@@ -136,9 +136,10 @@ PART 5: Analysis of the results
 ==========================================================================
 PART 6: AI marketing insights for the 5 final segments (Gemini API)
 ==========================================================================
-No API key found (GEMINI_API_KEY is not set).
+No API key found (no GEMINI_API_KEY in the environment or .env file).
 Using the built-in rule-based strategies instead.
-To enable: export GEMINI_API_KEY="your-key"   (free key: https://aistudio.google.com/apikey)
+To enable: create a .env file with  GEMINI_API_KEY=your-key
+Free key: https://aistudio.google.com/apikey
 
 Cluster 1: 4 customers, Low income / High spending
    Persona : Impulsive

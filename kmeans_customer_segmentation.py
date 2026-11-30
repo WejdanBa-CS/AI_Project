@@ -13,12 +13,13 @@ library (no scikit-learn / NumPy needed).
 
 Optional AI feature: the final segments are sent to Google Gemini, which
 writes a customer persona and a marketing action for every segment. It needs
-a free API key from https://aistudio.google.com/apikey given through the
-GEMINI_API_KEY environment variable (or typed when the program asks for it).
+a free API key from https://aistudio.google.com/apikey, read from (in order):
+    1. the GEMINI_API_KEY environment variable
+    2. a .env file next to this program containing  GEMINI_API_KEY=your-key
+    3. hidden input, when the program asks for it in a terminal
 Without a key, the program uses its built-in rule-based strategies.
 
 Run:  python3 kmeans_customer_segmentation.py
-      GEMINI_API_KEY="your-key" python3 kmeans_customer_segmentation.py
 """
 
 import gc
@@ -49,6 +50,8 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
 GEMINI_URL = ("https://generativelanguage.googleapis.com/v1beta/models/"
               "{model}:generateContent")
 GEMINI_TIMEOUT = 60
+ENV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+KEY_PLACEHOLDER = "paste-your-key-here"
 
 # Typical customer groups (income, spending) used to generate realistic data
 SEGMENT_PROFILES = [
@@ -191,13 +194,35 @@ def strategy(centroid):
 # AI insights with the Google Gemini API (needs an API key)
 # ---------------------------------------------------------------------------
 
+def read_env_file(path=ENV_FILE):
+    """Return the NAME=value pairs of a .env file (empty if the file is missing)."""
+    values = {}
+    try:
+        with open(path, encoding="utf-8") as env_file:
+            for line in env_file:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                name, value = line.split("=", 1)
+                name = name.strip()
+                if name.startswith("export "):
+                    name = name[len("export "):].strip()
+                values[name] = value.strip().strip("'\"")
+    except FileNotFoundError:
+        pass
+    return values
+
+
 def get_api_key():
-    """Read the key from GEMINI_API_KEY, or ask for it in an interactive terminal.
+    """Read the key from GEMINI_API_KEY, then the .env file, or ask for it.
 
     The key is never written in the code or printed, so the source file can be
-    shared safely.
+    shared safely; the .env file is excluded from Git by .gitignore.
     """
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    key = (os.environ.get("GEMINI_API_KEY", "").strip()
+           or read_env_file().get("GEMINI_API_KEY", ""))
+    if key == KEY_PLACEHOLDER:
+        key = ""
     if not key and sys.stdin.isatty():
         key = getpass.getpass("Enter your Gemini API key "
                               "(or press Enter to skip the AI feature): ").strip()
@@ -481,10 +506,10 @@ def part6_ai_insights(elbow, api_key):
         else:
             print(f"Answer received in {seconds:.1f} s\n")
     else:
-        print("No API key found (GEMINI_API_KEY is not set).")
+        print("No API key found (no GEMINI_API_KEY in the environment or .env file).")
         print("Using the built-in rule-based strategies instead.")
-        print('To enable: export GEMINI_API_KEY="your-key"   '
-              "(free key: https://aistudio.google.com/apikey)\n")
+        print("To enable: create a .env file with  GEMINI_API_KEY=your-key")
+        print("Free key: https://aistudio.google.com/apikey\n")
 
     use_ai = bool(api_key) and not error
     rows = []

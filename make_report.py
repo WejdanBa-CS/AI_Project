@@ -747,9 +747,11 @@ def section_api_feature():
     s.append(p("<b>Security and reliability of the API key:</b>", "bodyleft"))
     s += bullets([
         "The key is <b>never written in the code</b>: it is read from the "
-        "<font face='DejaVuMono'>GEMINI_API_KEY</font> environment variable or "
-        "typed with hidden input (getpass), so the code can be submitted and "
-        "shared safely. The key is never printed.",
+        "<font face='DejaVuMono'>GEMINI_API_KEY</font> environment variable, "
+        "from a <font face='DejaVuMono'>.env</font> file, or typed with hidden "
+        "input (getpass). The <font face='DejaVuMono'>.env</font> file is listed "
+        "in <font face='DejaVuMono'>.gitignore</font>, so the code can be "
+        "submitted and shared on GitHub safely. The key is never printed.",
         "Only averages of each segment are sent - no individual customer data.",
         "If there is no key, no internet connection or an invalid key, the "
         "program does not crash: it prints the reason and falls back to its "
@@ -759,9 +761,10 @@ def section_api_feature():
         "algorithm's complexity.",
     ])
     s.append(p("<b>How to use it:</b> get a free key from "
-               "<font face='DejaVuMono'>aistudio.google.com/apikey</font>, then "
-               "run:", "bodyleft"))
-    s.append(Preformatted(f'export GEMINI_API_KEY="your-key"\npython3 {PROGRAM}',
+               "<font face='DejaVuMono'>aistudio.google.com/apikey</font>, save "
+               "it in a file named <font face='DejaVuMono'>.env</font> in the "
+               "project folder, then run the program:", "bodyleft"))
+    s.append(Preformatted(f'# .env\nGEMINI_API_KEY=your-key\n\npython3 {PROGRAM}',
                           ParagraphStyle("cmd", parent=STYLES["code"],
                                          fontSize=8.5, leading=11,
                                          leftIndent=16, spaceAfter=8)))
